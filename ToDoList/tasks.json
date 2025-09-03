@@ -1,0 +1,103 @@
+[
+  {
+    "Id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "Titulo": "string",
+    "DataCriacao": "2025-09-02T14:10:07.411Z",
+    "DataPrevistaConclusao": "2025-09-02T14:10:07.411Z",
+    "Prioridade": "string",
+    "Observacao": "string",
+    "Status": "string",
+    "Subtarefas": [
+      {
+        "Id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Descricao": "string",
+        "Responsavel": "string",
+        "Status": "string"
+      }
+    ]
+  },
+  {
+    "Id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "Titulo": "string",
+    "DataCriacao": "2025-09-02T14:11:58.284Z",
+    "DataPrevistaConclusao": "2025-09-02T14:11:58.284Z",
+    "Prioridade": "string",
+    "Observacao": "string",
+    "Status": "string",
+    "Subtarefas": [
+      {
+        "Id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Descricao": "string",
+        "Responsavel": "string",
+        "Status": "string"
+      }
+    ]
+  },
+  {
+    "Id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "Titulo": "string",
+    "DataCriacao": "2025-09-02T14:11:58.284Z",
+    "DataPrevistaConclusao": "2025-09-02T14:11:58.284Z",
+    "Prioridade": "string",
+    "Observacao": "string",
+    "Status": "string",
+    "Subtarefas": [
+      {
+        "Id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Descricao": "string",
+        "Responsavel": "string",
+        "Status": "string"
+      }
+    ]
+  },
+  {
+    "Id": "6a63051d-ddf6-494b-afce-63022bc82627",
+    "Titulo": "teste 2",
+    "DataCriacao": "2025-09-03T00:48:09.6120666-03:00",
+    "DataPrevistaConclusao": "2026-10-15T03:00:00Z",
+    "Prioridade": "M\u00E9dia",
+    "Observacao": "testeeee",
+    "Status": "A Fazer",
+    "Subtarefas": [
+      {
+        "Id": "56d9ca1c-29f1-47c1-90c6-bd513c68a602",
+        "Descricao": "tessste",
+        "Responsavel": "Andre",
+        "Status": "A Fazer"
+      }
+    ]
+  },
+  {
+    "Id": "f676301f-e879-41da-8331-5451e8f9eb9e",
+    "Titulo": "teste 4",
+    "DataCriacao": "2025-09-03T08:40:21.4189883-03:00",
+    "DataPrevistaConclusao": "2222-02-22T03:00:00Z",
+    "Prioridade": "Alta",
+    "Observacao": "teste",
+    "Status": "A Fazer",
+    "Subtarefas": []
+  },
+  {
+    "Id": "7eebe34d-2648-4582-80ff-106018634eab",
+    "Titulo": "teste 5",
+    "DataCriacao": "2025-09-03T08:42:54.4897309-03:00",
+    "DataPrevistaConclusao": "2025-12-25T03:00:00Z",
+    "Prioridade": "M\u00E9dia",
+    "Observacao": "",
+    "Status": "A Fazer",
+    "Subtarefas": [
+      {
+        "Id": "82c9ced5-ac34-4b42-a1db-615911fc06bb",
+        "Descricao": "teste do teste",
+        "Responsavel": "testa",
+        "Status": "Em Andamento"
+      },
+      {
+        "Id": "cc94ff52-3080-4207-b883-2cccd6c91fe9",
+        "Descricao": "teste do teste do teste",
+        "Responsavel": "testa",
+        "Status": "A Fazer"
+      }
+    ]
+  }
+]

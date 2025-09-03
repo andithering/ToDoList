@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TODO List – .NET 8 (JSON)</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <style>
+    body { background: #0b0c10; color: #e5e7eb; }
+    .navbar, .card { background: #111318; border: 1px solid #1f2937; }
+    .form-label.required::after{ content: " *"; color: #f87171; }
+    .table thead th { color: #9ca3af; }
+    .btn-outline-light { border-color: #374151; }
+    .form-control, .form-select { background: #0b0c10; color: #e5e7eb; border-color: #374151; }
+    .form-control:focus, .form-select:focus { border-color: #60a5fa; box-shadow: 0 0 0 0.2rem rgba(96,165,250,.25); }
+    .badge { font-size: 0.8rem; }
+    .pointer { cursor: pointer; }
+    .smalltext { color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#"><i class="bi bi-check2-square me-2"></i>TODO List (JSON)</a>
+      <div class="d-flex gap-2 ms-auto">
+        <input id="jwtToken" type="password" class="form-control form-control-sm" placeholder="JWT (opcional)" style="max-width: 320px;" />
+        <button class="btn btn-sm btn-outline-light" id="btnClearToken" title="Limpar token">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container mb-5">
+    <!-- Filtros -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="m-0"><i class="bi bi-funnel me-2"></i>Filtro de Tarefas</h5>
+          <div class="smalltext">Busque por <strong>título</strong> e/ou <strong>prioridade</strong>.</div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="filtroTitulo" class="form-label">Título</label>
+            <input id="filtroTitulo" type="text" class="form-control" placeholder="Digite parte do título" />
+          </div>
+          <div class="col-md-3">
+            <label for="filtroPrioridade" class="form-label">Prioridade</label>
+            <select id="filtroPrioridade" class="form-select">
+              <option value="">Todas</option>
+              <option>Baixa</option>
+              <option selected>Média</option>
+              <option>Alta</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex align-items-end gap-2">
+            <button id="btnBuscar" class="btn btn-primary w-50"><i class="bi bi-search me-1"></i>Buscar</button>
+            <button id="btnLimparFiltro" class="btn btn-secondary w-50"><i class="bi bi-eraser me-1"></i>Limpar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulário de Tarefa -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="m-0"><i class="bi bi-pencil-square me-2"></i>Cadastro / Edição de Tarefa</h5>
+          <span id="lblModo" class="badge text-bg-dark">Modo: Criar</span>
+        </div>
+
+        <form id="formTarefa" novalidate>
+          <input type="hidden" id="taskId" />
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label required" for="titulo">Título da Tarefa</label>
+              <input id="titulo" class="form-control" placeholder="Ex: Estudar .NET 8" required />
+              <div class="invalid-feedback">Informe o título.</div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="dataPrevistaConclusao">Data Prevista de Conclusão</label>
+              <input id="dataPrevistaConclusao" type="date" class="form-control" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="prioridade">Prioridade</label>
+              <select id="prioridade" class="form-select">
+                <option>Baixa</option>
+                <option selected>Média</option>
+                <option>Alta</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="observacao">Observação da Tarefa</label>
+              <textarea id="observacao" rows="2" class="form-control" placeholder="Anotações gerais..."></textarea>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="status">Status</label>
+              <select id="status" class="form-select">
+                <option selected>A Fazer</option>
+                <option>Em Andamento</option>
+                <option>Concluído</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="my-4" />
+
+          <!-- Subtarefas -->
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h6 class="m-0"><i class="bi bi-list-check me-2"></i>Subtarefas</h6>
+            <button type="button" id="btnAddSub" class="btn btn-sm btn-success">
+              <i class="bi bi-plus-lg me-1"></i>Adicionar Subtarefa
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-dark table-striped align-middle" id="tableSubtarefas">
+              <thead>
+                <tr>
+                  <th style="width: 45%">Descrição</th>
+                  <th style="width: 25%">Responsável</th>
+                  <th style="width: 20%">Status</th>
+                  <th style="width: 10%" class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="d-flex gap-2 justify-content-end mt-3">
+            <button id="btnNovo" type="button" class="btn btn-outline-light"><i class="bi bi-file-earmark me-1"></i>Novo</button>
+            <button id="btnCancelar" type="button" class="btn btn-secondary"><i class="bi bi-x-circle me-1"></i>Cancelar</button>
+            <button id="btnSalvar" type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Lista de Tarefas -->
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="m-0"><i class="bi bi-card-checklist me-2"></i>Tarefas Cadastradas</h5>
+          <span id="countTarefas" class="smalltext">0 itens</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle" id="tableTarefas">
+            <thead>
+              <tr>
+                <th>Título</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+                <th>Criação</th>
+                <th>Prevista</th>
+                <th class="text-end">Ações</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Subtarefa -->
+  <div class="modal fade" id="modalSubtarefa" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark text-light border border-secondary">
+        <div class="modal-header">
+          <h6 class="modal-title"><i class="bi bi-plus-square me-2"></i>Subtarefa</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formSubtarefa" novalidate>
+            <input type="hidden" id="subIndex" />
+            <div class="mb-3">
+              <label class="form-label required" for="subDescricao">Descrição</label>
+              <input id="subDescricao" class="form-control" required />
+              <div class="invalid-feedback">Informe a descrição.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="subResponsavel">Responsável</label>
+              <input id="subResponsavel" class="form-control" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="subStatus">Status</label>
+              <select id="subStatus" class="form-select">
+                <option>A Fazer</option>
+                <option>Em Andamento</option>
+                <option>Concluído</option>
+              </select>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btnSalvarSub">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+    <div id="toast" class="toast text-bg-dark border border-secondary" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toastBody">…</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ====== Config ======
+    const apiBase = "/api/tasks"; // ajuste se a API estiver em rota diferente
+
+    // ====== State ======
+    let currentSubtarefas = [];
+
+    // ====== Utils ======
+    function showToast(msg){
+      const el = document.getElementById('toast');
+      document.getElementById('toastBody').innerText = msg;
+      const t = bootstrap.Toast.getOrCreateInstance(el, { delay: 2500 });
+      t.show();
+    }
+
+    function formatDate(dateStr){
+      if(!dateStr) return "-";
+      const d = new Date(dateStr);
+      if(Number.isNaN(d.getTime())) return "-";
+      return d.toLocaleDateString('pt-BR');
+    }
+
+    function toIsoOrNull(val){
+      if(!val) return null;
+      // Input type=date -> yyyy-MM-dd
+      try {
+        const d = new Date(val + 'T00:00:00');
+        return d.toISOString();
+      } catch { return null; }
+    }
+
+    function authHeader(){
+      const token = $("#jwtToken").val()?.trim();
+      return token ? { 'Authorization': `Bearer ${token}` } : {};
+    }
+
+    function prioridadeBadge(p){
+      const map = { 'Baixa': 'success', 'Média': 'warning', 'Alta': 'danger' };
+      const cls = map[p] || 'secondary';
+      return `<span class="badge text-bg-${cls}">${p || '-'}</span>`;
+    }
+
+    function statusBadge(s){
+      const map = { 'A Fazer': 'secondary', 'Em Andamento': 'info', 'Concluído': 'success' };
+      const cls = map[s] || 'secondary';
+      return `<span class="badge text-bg-${cls}">${s || '-'}</span>`;
+    }
+
+    function clearForm(){
+      $("#taskId").val("");
+      $("#titulo").val("");
+      $("#dataPrevistaConclusao").val("");
+      $("#prioridade").val("Média");
+      $("#observacao").val("");
+      $("#status").val("A Fazer");
+      currentSubtarefas = [];
+      renderSubtarefas();
+      $("#lblModo").text("Modo: Criar");
+    }
+
+    // ====== Subtarefas (UI) ======
+    function renderSubtarefas(){
+      const tbody = $("#tableSubtarefas tbody");
+      tbody.empty();
+      if(currentSubtarefas.length === 0){
+        tbody.append(`<tr><td colspan="4" class="text-center smalltext">Nenhuma subtarefa adicionada.</td></tr>`);
+        return;
+      }
+      currentSubtarefas.forEach((s, i) => {
+        const tr = $(`
+          <tr>
+            <td>${escapeHtml(s.descricao)}</td>
+            <td>${escapeHtml(s.responsavel || '')}</td>
+            <td>${escapeHtml(s.status || '')}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-light me-1" data-edit="${i}"><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-sm btn-outline-danger" data-del="${i}"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>`);
+        tbody.append(tr);
+      });
+    }
+
+    function escapeHtml(text){
+      return (text || "").replace(/[&<>"]+/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    }
+
+    function openSubModal(index){
+      if(index != null){
+        $("#subIndex").val(index);
+        $("#subDescricao").val(currentSubtarefas[index].descricao);
+        $("#subResponsavel").val(currentSubtarefas[index].responsavel || "");
+        $("#subStatus").val(currentSubtarefas[index].status || "A Fazer");
+      } else {
+        $("#subIndex").val("");
+        $("#subDescricao").val("");
+        $("#subResponsavel").val("");
+        $("#subStatus").val("A Fazer");
+      }
+      const modal = new bootstrap.Modal(document.getElementById('modalSubtarefa'));
+      modal.show();
+    }
+
+    function saveSubFromModal(){
+      const form = document.getElementById('formSubtarefa');
+      if(!form.checkValidity()){
+        form.classList.add('was-validated');
+        return;
+      }
+      const idx = $("#subIndex").val();
+      const item = {
+        descricao: $("#subDescricao").val().trim(),
+        responsavel: $("#subResponsavel").val().trim(),
+        status: $("#subStatus").val()
+      };
+      if(idx === "" || idx == null){
+        currentSubtarefas.push(item);
+      } else {
+        currentSubtarefas[Number(idx)] = item;
+      }
+      renderSubtarefas();
+      bootstrap.Modal.getInstance(document.getElementById('modalSubtarefa')).hide();
+    }
+
+    // ====== API Calls ======
+    async function loadTarefas(){
+      try{
+        const res = await fetch(apiBase, { headers: { 'Content-Type': 'application/json', ...authHeader() }});
+        if(!res.ok) throw new Error("Falha ao carregar tarefas");
+        let data = await res.json();
+
+        // Aplicar filtros no client (já que API base não tem filtros ainda)
+        const title = $("#filtroTitulo").val().trim().toLowerCase();
+        const prio = $("#filtroPrioridade").val();
+        if(title){
+          data = data.filter(x => (x.titulo || '').toLowerCase().includes(title));
+        }
+        if(prio){
+          data = data.filter(x => (x.prioridade || '') === prio);
+        }
+        renderTarefas(data);
+      }catch(err){
+        console.error(err);
+        showToast("Erro ao carregar tarefas");
+      }
+    }
+
+    function renderTarefas(list){
+      const tbody = $("#tableTarefas tbody");
+      tbody.empty();
+      $("#countTarefas").text(`${list.length} itens`);
+      if(list.length === 0){
+        tbody.append(`<tr><td colspan="6" class="text-center smalltext">Nenhuma tarefa encontrada.</td></tr>`);
+        return;
+      }
+      list.forEach(t => {
+        const tr = $(`
+          <tr>
+            <td>${escapeHtml(t.titulo)}</td>
+            <td>${prioridadeBadge(t.prioridade)}</td>
+            <td>${statusBadge(t.status)}</td>
+            <td>${formatDate(t.dataCriacao)}</td>
+            <td>${formatDate(t.dataPrevistaConclusao)}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-light me-1" data-view="${t.id}"><i class="bi bi-eye"></i></button>
+              <button class="btn btn-sm btn-outline-primary me-1" data-edit-task="${t.id}"><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-sm btn-outline-danger" data-del-task="${t.id}"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>`);
+        tbody.append(tr);
+      });
+    }
+
+    async function saveTask(e){
+      e.preventDefault();
+      const form = document.getElementById('formTarefa');
+      if(!form.checkValidity()){
+        form.classList.add('was-validated');
+        showToast('Corrija os campos obrigatórios.');
+        return;
+      }
+
+      const id = $("#taskId").val();
+      const payload = {
+        titulo: $("#titulo").val().trim(),
+        dataPrevistaConclusao: toIsoOrNull($("#dataPrevistaConclusao").val()),
+        prioridade: $("#prioridade").val(),
+        observacao: $("#observacao").val().trim(),
+        status: $("#status").val(),
+        subtarefas: currentSubtarefas
+      };
+
+      try{
+        let res;
+        if(!id){
+          // POST
+          res = await fetch(apiBase, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...authHeader() },
+            body: JSON.stringify(payload)
+          });
+          if(res.status === 201){
+            showToast('Tarefa criada com sucesso.');
+            clearForm();
+            loadTarefas();
+          } else {
+            const text = await res.text();
+            throw new Error(text || 'Falha ao criar');
+          }
+        } else {
+          // PUT
+          res = await fetch(`${apiBase}/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', ...authHeader() },
+            body: JSON.stringify({ id, ...payload })
+          });
+          if(res.status === 204){
+            showToast('Tarefa atualizada.');
+            clearForm();
+            loadTarefas();
+          } else {
+            const text = await res.text();
+            throw new Error(text || 'Falha ao atualizar');
+          }
+        }
+      }catch(err){
+        console.error(err);
+        showToast('Erro ao salvar tarefa');
+      }
+    }
+
+    async function loadTaskToEdit(id){
+      try{
+        const res = await fetch(`${apiBase}/${id}`, { headers: { 'Content-Type': 'application/json', ...authHeader() }});
+        if(!res.ok) throw new Error('Falha ao carregar tarefa');
+        const t = await res.json();
+        $("#taskId").val(t.id);
+        $("#titulo").val(t.titulo);
+        if(t.dataPrevistaConclusao){
+          const d = new Date(t.dataPrevistaConclusao);
+          const yyyy = d.getFullYear();
+          const mm = String(d.getMonth()+1).padStart(2,'0');
+          const dd = String(d.getDate()).padStart(2,'0');
+          $("#dataPrevistaConclusao").val(`${yyyy}-${mm}-${dd}`);
+        } else {
+          $("#dataPrevistaConclusao").val("");
+        }
+        $("#prioridade").val(t.prioridade || 'Média');
+        $("#observacao").val(t.observacao || '');
+        $("#status").val(t.status || 'A Fazer');
+        currentSubtarefas = (t.subtarefas || []).map(s => ({ descricao: s.descricao, responsavel: s.responsavel, status: s.status }));
+        renderSubtarefas();
+        $("#lblModo").text("Modo: Editar");
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }catch(err){
+        console.error(err);
+        showToast('Erro ao carregar tarefa');
+      }
+    }
+
+    async function deleteTask(id){
+      if(!confirm('Deseja realmente excluir esta tarefa?')) return;
+      try{
+        const res = await fetch(`${apiBase}/${id}`, { method: 'DELETE', headers: { ...authHeader() }});
+        if(res.status === 204){
+          showToast('Tarefa excluída.');
+          loadTarefas();
+        } else {
+          const text = await res.text();
+          throw new Error(text || 'Falha ao excluir');
+        }
+      }catch(err){
+        console.error(err);
+        showToast('Erro ao excluir');
+      }
+    }
+
+    // ====== Events ======
+    $(document).on('click', '#btnAddSub', () => openSubModal(null));
+    $(document).on('click', '#btnSalvarSub', saveSubFromModal);
+
+    $(document).on('click', '#tableSubtarefas [data-edit]', function(){
+      const i = Number($(this).data('edit'));
+      openSubModal(i);
+    });
+    $(document).on('click', '#tableSubtarefas [data-del]', function(){
+      const i = Number($(this).data('del'));
+      if(confirm('Remover esta subtarefa?')){
+        currentSubtarefas.splice(i,1);
+        renderSubtarefas();
+      }
+    });
+
+    $('#formTarefa').on('submit', saveTask);
+    $('#btnCancelar').on('click', clearForm);
+    $('#btnNovo').on('click', clearForm);
+
+    $('#btnBuscar').on('click', loadTarefas);
+    $('#btnLimparFiltro').on('click', function(){
+      $('#filtroTitulo').val('');
+      $('#filtroPrioridade').val('');
+      loadTarefas();
+    });
+
+    $('#btnClearToken').on('click', () => { $('#jwtToken').val(''); showToast('Token limpo.'); });
+
+    $(document).on('click', '#tableTarefas [data-view]', function(){
+      const id = $(this).data('view');
+      loadTaskToEdit(id); // simples: reaproveita a UI de edição como "visualização"
+    });
+    $(document).on('click', '#tableTarefas [data-edit-task]', function(){
+      const id = $(this).data('edit-task');
+      loadTaskToEdit(id);
+    });
+    $(document).on('click', '#tableTarefas [data-del-task]', function(){
+      const id = $(this).data('del-task');
+      deleteTask(id);
+    });
+
+    // ====== Init ======
+    $(async function(){
+      clearForm();
+      await loadTarefas();
+    });
+  </script>
+</body>
+</html>
